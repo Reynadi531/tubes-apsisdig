@@ -1,0 +1,26 @@
+3. Executing CHECK pass (checking for obvious problems).
+Checking module moving_average_controller...
+Found and reported 0 problems.
+
+4. Printing statistics.
+
+=== moving_average_controller ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       21 wires
+       27 wire bits
+       21 public wires
+       27 public wire bits
+        9 ports
+        9 port bits
+       21 cells
+        3   MISTRAL_ALUT2
+        1   MISTRAL_ALUT3
+        1   MISTRAL_ALUT4
+        1   MISTRAL_CLKBUF
+        5   MISTRAL_FF
+        3   MISTRAL_IB
+        1   MISTRAL_NOT
+        6   MISTRAL_OB
+

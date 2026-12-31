@@ -1,0 +1,262 @@
+% !TeX program = xelatex
+% Jalankan xelatex main.tex dari direktori report/.
+% Isi tiga kolom sampul di bawah ini.
+\newcommand{\Nama}{Reynadi Andreas Priesley}
+\newcommand{\Kelas}{TK-48-05}
+\newcommand{\NIM}{101032400028}
+
+\documentclass[12pt]{article}
+\usepackage[paperwidth=595.56bp,paperheight=842.04bp,
+  left=56.8bp,right=56.8bp,top=51.1bp,bottom=46bp,noheadfoot]{geometry}
+\usepackage{fontspec,fix-cm,graphicx,array,tabularx,tikz,verbatim}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Pengendali FSM untuk Moving Average},
+  pdfsubject={Aplikasi Sistem Digital},
+  pdfkeywords={Verilog, FSM, Cyclone V, SKY130A, LibreLane}
+}
+\usetikzlibrary{arrows.meta,positioning}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Arial Regular}{\setsansfont{Arial}}{\setsansfont{Liberation Sans}}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{\setmonofont{Liberation Mono}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\topskip}{10bp}
+\setlength{\tabcolsep}{3bp}
+\setlength{\arrayrulewidth}{0.4bp}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newenvironment{grid}[1]{\par\vspace{15bp}\noindent\hspace*{9.6bp}%
+  \fontsize{12bp}{13.8bp}\selectfont\renewcommand{\arraystretch}{1.24}%
+  \tabularx{464.8bp}{|#1|}\hline}{\endtabularx\par}
+\newcommand{\heading}[1]{\par{\fontsize{11.3bp}{14bp}\selectfont\bfseries #1\par}\vspace{4.4bp}}
+\newcommand{\subheading}[1]{\par\vspace{7.2bp}\heading{#1}}
+\newcommand{\centerhead}[1]{\par\vspace{7bp}{\centering\bfseries\fontsize{11.3bp}{14bp}\selectfont #1\par}}
+\newcommand{\figcap}[1]{\par{\centering\itshape #1\par}}
+\newcommand{\note}[1]{\par\vspace{5bp}\hspace*{4bp}%
+  \begingroup\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.35bp}%
+  \fcolorbox{black}{black!5}{\rule[-5bp]{2.6bp}{0pt}%
+  \begin{minipage}{471.5bp}\hspace*{3bp}\begin{minipage}{464bp}
+  \sffamily\fontsize{8.5bp}{10.4bp}\selectfont\vspace{4bp}#1\par\vspace{4bp}%
+  \end{minipage}\end{minipage}}\par\endgroup}
+\newcommand{\pointitem}[2]{\par\begingroup\leftskip=15.6bp
+  \hspace*{-6.3bp}\makebox[26.6bp][l]{\fontsize{10.7bp}{13bp}\selectfont #1)}#2\par\endgroup}
+\newcommand{\field}[2]{\makebox[66.6bp][l]{#1}: \if\relax\expandafter\detokenize\expandafter{#2}\relax
+  \rule[-1bp]{129bp}{.35bp}\else#2\fi}
+\newcommand{\runid}{RUN\_2026-12-31\_17-58-18}
+\newcommand{\ctrl}{moving\_average\_controller}
+\definecolor{signal}{HTML}{1E5687}
+\definecolor{active}{HTML}{A53730}
+\definecolor{edge}{HTML}{435569}
+
+\begin{document}
+\fontsize{12bp}{14.9bp}\selectfont
+\raggedright
+% 1. Posisi pada sampul mengikuti koordinat halaman PDF acuan.
+\begingroup
+\setlength{\unitlength}{1bp}
+\begin{picture}(0,0)
+  \put(241,-32.0){\makebox(0,0)[b]{\bfseries LAPORAN PROYEK}}
+  \put(241,-59.6){\makebox(0,0)[b]{\bfseries PENGENDALI FSM UNTUK MOVING AVERAGE}}
+  \put(241,-76.0){\makebox(0,0)[b]{Filter Rata-Rata Bergerak Empat Sampel 8 Bit}}
+  \put(170.05,-331.43){\includegraphics[width=158.1bp,height=215.43bp]{figures/telkom.png}}
+  \put(113.3,-370.2){\field{Nama}{\Nama}}
+  \put(113.3,-384.0){\makebox[66.6bp][l]{Mata Kuliah}: Aplikasi Sistem Digital}
+  \put(113.3,-397.8){\field{Kelas}{\Kelas}}
+  \put(113.3,-411.6){\field{NIM}{\NIM}}
+  \put(241,-632.5){\makebox(0,0)[b]{\bfseries FAKULTAS TEKNIK ELEKTRO}}
+  \put(241,-646.3){\makebox(0,0)[b]{\bfseries TELKOM UNIVERSITY}}
+  \put(241,-660.1){\makebox(0,0)[b]{\bfseries BANDUNG}}
+  \put(241,-673.9){\makebox(0,0)[b]{\bfseries 2026}}
+\end{picture}
+\par\endgroup
+\newpage
+
+% 2
+\heading{Ringkasan Singkat}
+Pengendali \ctrl{} mengatur kapan filter menerima sampel, memperbarui jumlah empat sampel terakhir, dan mengeluarkan hasil. Pengendali memakai \textit{finite state machine} (FSM) dengan empat keadaan agar sampel yang menunggu tidak mengubah perhitungan yang sedang berjalan. Hasil tersedia tiga siklus setelah penerimaan. Simulasi RTL dan simulasi fungsional dengan netlist pengendali masing-masing lulus 13 skenario dengan 597 keluaran benar dan tiga pembatalan oleh reset. Sintesis Yosys untuk Cyclone V menghasilkan lima flip-flop dan lima ALUT. Pada ASIC SKY130A, pengendali memenuhi batas waktu 20 ns dengan slack setup terburuk +9,991 ns dan slack hold terburuk +0,358 ns. Papan FPGA belum diuji.
+
+\subheading{1. Pendahuluan \& Gambaran Desain}
+\vspace{-3bp}\subheading{1.1 Tujuan dan ruang lingkup}
+Tujuan proyek ini adalah memastikan setiap sampel yang diterima menghasilkan tepat satu keluaran pada siklus yang ditentukan, kecuali jika reset membatalkan transaksi. Pengujian mencakup hubungan antara pengendali dan jalur data (\textit{datapath}) di dalam moving\_average\_core. Sintesis FPGA dan realisasi ASIC dalam laporan ini hanya mencakup pengendali Verilog agar kedua hasil dapat dibandingkan pada lingkup yang sama.
+
+\subheading{1.2 Fungsi sistem}
+Filter menyimpan empat sampel 8 bit tak bertanda. Setelah reset, keempat posisi bernilai nol. Pada setiap transaksi, filter mengurangi jumlah sebelumnya dengan sampel tertua lalu menambahkan sampel baru. Jumlah maksimum 4 × 255 = 1.020 muat dalam 10 bit. Pengambilan bit sum[9:2] membagi jumlah dengan empat dan membulatkan hasil ke bawah. Sebagai contoh, setelah masukan 4, 8, 12, dan 16, jumlahnya 40. Ketika 20 diterima, angka 4 keluar dari jendela. Jumlah baru menjadi 40 − 4 + 20 = 56 dan keluarannya 14.
+
+\note{\textbf{Aturan antarmuka.} Selama rst\_n tinggi, transaksi terjadi pada tepi naik clk saat in\_valid dan in\_ready sama-sama tinggi. Sumber menahan sampel sampai diterima. Penerima harus mengambil hasil saat out\_valid tinggi karena tidak ada sinyal out\_ready.}
+\newpage
+
+% 3
+\heading{\makebox[28.7bp][l]{1.3}Diagram blok dan berkas RTL}
+Pengendali mengatur empat operasi pada datapath. Sinyal in\_ready hanya aktif di IDLE. Sinyal load\_sample aktif jika in\_ready dan in\_valid sama-sama tinggi.
+\par\vspace{17bp}
+{\centering\input{figures/blocks.tex}\par}
+\vspace{25.4bp}
+\figcap{Gambar 1. Urutan keadaan FSM dan hubungan pengendali dengan datapath.}
+\hspace*{11.4bp}Modul RTL di src/
+\begin{grid}{C{153bp}|Y}
+\textbf{Berkas} & \textbf{Peran dalam desain} \\ \hline
+moving\_average\_core.v & Menghubungkan pengendali, datapath, dan antarmuka masukan serta keluaran 8 bit. \\ \hline
+moving\_average\_controller.v & Menentukan keadaan berikutnya, membangkitkan sinyal kendali, dan menyimpan out\_valid. \\ \hline
+moving\_average\_datapath.v & Menyimpan pending\_sample, riwayat 32 bit, jumlah 10 bit, dan hasil 8 bit. \\ \hline
+moving\_average.vhd & Implementasi VHDL filter lengkap yang menggunakan vektor uji yang sama. \\ \hline
+\end{grid}
+\vspace{14bp}
+Pada tepi N, IDLE menerima sampel melalui load\_sample. SUB\_OLD mengurangi jumlah pada N+1, ADD\_NEW menambahkan sampel dan menggeser riwayat pada N+2, lalu OUTPUT menyimpan hasil pada N+3. Register out\_valid menyalin load\_result saat FSM kembali ke IDLE. Karena itu, out\_valid dan in\_ready dapat tinggi bersamaan. Penerimaan berikutnya paling cepat terjadi pada N+4.
+\par\vspace{5bp}
+Jika rst\_n rendah pada tepi naik, reset mendapat prioritas atas semua sinyal kendali. FSM kembali ke IDLE, datapath menghapus riwayat, dan out\_valid tetap rendah meskipun keadaan sebelumnya OUTPUT.
+\newpage
+
+% 4
+\heading{2. Verifikasi Simulasi RTL}
+Skrip tb/run.sh menjalankan lint Verilator dan simulasi Icarus Verilog. Model Python menghitung ulang jumlah empat sampel untuk setiap keluaran acuan. Testbench memeriksa transisi FSM, waktu munculnya out\_valid, dan kestabilan hasil di antara dua keluaran. Skenario uji mencakup masukan konstan, tangga, impuls, pola selang-seling, batas aritmetika, 512 sampel acak, transaksi beruntun, jeda, serta reset pada setiap keadaan sibuk.
+\begin{grid}{C{86bp}|C{141bp}|Y}
+\textbf{Pemeriksaan} & \textbf{Alat / berkas} & \textbf{Hasil terakhir} \\ \hline
+Lint RTL & Verilator 5.020 & Lulus tanpa kesalahan \\ \hline
+Simulasi RTL & Icarus Verilog 12.0 & 13 skenario lulus, 597 keluaran benar \\ \hline
+Cakupan FSM & tb\_moving\_average.sv & 4 keadaan dan 5 transisi teramati \\ \hline
+Saat sibuk & in\_valid = 1, in\_ready = 0 & 1.740 siklus tanpa penerimaan baru \\ \hline
+Reset sinkron & rst\_n aktif rendah & 3 transaksi batal dari 600 yang diterima \\ \hline
+Durasi simulasi & tb/waveform.vcd & 98.181 ns, resolusi 1 ps \\ \hline
+\end{grid}
+\vspace{14bp}
+Pada 100 ns, pengendali menerima nilai 4. Sumber sudah menyajikan 8 pada 120 ns, tetapi in\_ready masih rendah. Hasil pertama tetap 1 pada 220 ns. Nilai 8 baru diterima pada 260 ns. Dengan periode uji 40 ns, latensi tiga siklus setara dengan 120 ns dan jarak minimum antarpenerimaan adalah 160 ns.
+\par\vspace{7bp}
+{\centering\input{figures/timing.tex}\par}
+\vspace{14bp}
+\figcap{Gambar 2. Waktu penerimaan sampel dan kemunculan hasil pada uji awal.}
+\newpage
+
+% 5
+\vspace*{-16.1bp}
+\includegraphics[width=470bp,height=264.4bp]{figures/gtkwave.png}\par
+\vspace{-3.6bp}\figcap{Gambar 3. Waveform simulasi pada GTKWave.}
+\newpage
+
+% 6
+\heading{3. Sintesis dan Implementasi FPGA (Cyclone V)}
+Yosys 0.62 memetakan modul \ctrl{} ke keluarga Intel Cyclone V melalui perintah synth\_intel\_alm. Modul ini memiliki tiga masukan, yaitu clk, rst\_n, dan in\_valid. Enam keluarannya terdiri atas in\_ready, empat sinyal kendali datapath, serta out\_valid. Penyimpanan riwayat dan operasi aritmetika berada di luar modul yang disintesis.
+\par\vspace{5bp}
+Proyek belum memiliki wrapper papan, penetapan pin, atau batas waktu FPGA. Jumlah ALM setelah penempatan dan frekuensi maksimum masih memerlukan kompilasi Quartus Prime.
+\begin{grid}{C{179bp}|Y}
+\textbf{Metrik implementasi} & \textbf{Hasil sintesis Yosys} \\ \hline
+Status pemeriksaan & Lulus, 0 masalah struktural \\ \hline
+Sel hasil pemetaan & 21 sel MISTRAL \\ \hline
+Logika kombinasi & 3 ALUT2, 1 ALUT3, 1 ALUT4, 1 inverter \\ \hline
+Register & 5 flip-flop \\ \hline
+Buffer I/O dan clock & 3 masukan, 6 keluaran, 1 buffer clock \\ \hline
+Memori blok / DSP & 0 / 0 \\ \hline
+\end{grid}
+\vspace{14bp}
+\centerhead{Bukti laporan Yosys}
+\vspace{5bp}
+{\centering\setlength{\fboxsep}{0bp}%
+\colorbox{black!6}{\begin{minipage}{420bp}
+  \colorbox{signal}{\makebox[420bp][l]{\hspace{8bp}\color{white}\sffamily\bfseries
+    \fontsize{9bp}{15bp}\selectfont\strut Yosys 0.62 \hspace{12bp} Cyclone V \hspace{12bp} \ctrl}}
+  \par\leftskip=9bp\fontsize{8.5bp}{8.8bp}\selectfont
+  \setlength{\topsep}{2bp}\verbatiminput{evidence/cyclone-v.txt}
+\end{minipage}}\par}
+\vspace{14bp}
+\figcap{Gambar 4. Statistik netlist Cyclone V dari perintah check dan stat pada Yosys.}
+\newpage
+
+% 7
+\centerhead{Bukti tambahan Yosys}
+\vspace{6bp}
+{\centering\begingroup\fontsize{10bp}{12bp}\selectfont
+\setlength{\tabcolsep}{0pt}
+\begin{tabular}{|C{85bp}|C{69bp}|C{69bp}|C{69bp}|C{69bp}|}\hline
+\textbf{Keadaan} & IDLE & SUB\_OLD & ADD\_NEW & OUTPUT \\ \hline
+RTL & 00 & 01 & 10 & 11 \\ \hline
+\textit{One-hot} & 0001 & 0100 & 0010 & 1000 \\ \hline
+\end{tabular}\par\endgroup}
+\vspace{16.7bp}
+\figcap{Gambar 5. Perubahan kode keadaan oleh FSM\_RECODE pada Yosys.}
+\vspace{17bp}
+Pada RTL, dua bit cukup untuk membedakan empat keadaan. Yosys memilih pengodean \textit{one-hot} sehingga setiap keadaan memiliki satu flip-flop. Flip-flop kelima menyimpan out\_valid. Saat OUTPUT aktif, load\_result bernilai satu. Pada tepi berikutnya, flip-flop kelima menangkap nilai ini bersamaan dengan penyimpanan hasil. Pemisahan tersebut menjaga agar penerima membaca hasil yang baru dihitung.
+\par\vspace{9bp}
+{\centering\input{figures/netlist.tex}\par}
+\vspace{8bp}
+\figcap{Gambar 6. Jalur logika pengendali berdasarkan netlist Cyclone V.}
+\newpage
+
+% 8
+\heading{4. Realisasi ASIC RTL-to-GDSII (LibreLane)}
+LibreLane 3.0.17 menjalankan alur Classic untuk \ctrl{} dengan PDK SkyWater SKY130A dan pustaka sel sky130\_fd\_sc\_hd. Konfigurasi librelane/controller/config.json menetapkan periode clk sebesar 20 ns (50 MHz) dan target utilisasi awal 18\%. Hasil berikut berasal dari \runid{} di direktori librelane/controller/runs/. Luas dan daya hanya mencakup pengendali.
+\centerhead{Hasil metrik dan signoff}
+\begin{grid}{C{114bp}|Y}
+\textbf{Metrik} & \textbf{Nilai dari final/metrics.json dan laporan OpenROAD} \\ \hline
+Sel standar & 188 instans, termasuk 145 sel pengisi. Luas seluruh sel di luar pengisi mencapai 390,374~µm². \\ \hline
+Core / die & Core 894,608~µm². Die 40,985 × 51,705~µm (2.119,13~µm²). \\ \hline
+Utilisasi & 43,64\% \\ \hline
+Setup WS & Terburuk +9,991 ns (max\_ss\_100C\_1v60) dan nominal +10,800 ns (nom\_tt\_025C\_1v80) \\ \hline
+Hold WS & Terburuk +0,358 ns (min\_ff\_n40C\_1v95) dan nominal +0,676 ns (nom\_tt\_025C\_1v80) \\ \hline
+WNS / TNS & 0 ns / 0 ns untuk setup dan hold \\ \hline
+Daya nominal & 48,028 µW pada nom\_tt\_025C\_1v80, termasuk 33,177 µW untuk jaringan clock (69,1\%) \\ \hline
+Batas listrik & 0 pelanggaran slew, fanout, dan kapasitansi maksimum \\ \hline
+IR drop terburuk & 0,0489 mV \\ \hline
+\end{grid}
+\vspace{12bp}
+Slack positif menunjukkan bahwa pengendali memenuhi batas setup dan hold pada periode 20 ns. Untuk memastikan filter lengkap dapat bekerja pada 50 MHz, analisis juga harus mencakup jalur aritmetika dan hubungan antarmodul.
+\note{\textbf{Batas analisis.} LibreLane menggunakan SDC bawaan. Tahap lint mencatat 446 peringatan TIMESCALEMOD pada model pustaka dan nol kesalahan. Lokasi sumber tegangan belum ditentukan sehingga angka IR drop masih berupa estimasi.}
+\newpage
+
+% 9
+\heading{\makebox[28.7bp][l]{4.1}Keluaran layout dan pemeriksaan fisik}
+Berkas final/gds/moving\_average\_controller.gds memuat layout pengendali. KLayout menghasilkan salinan kedua di final/klayout\_gds/. Pemeriksaan XOR membandingkan geometri kedua berkas. Pemeriksaan LVS membandingkan konektivitas hasil ekstraksi layout dengan netlist. Pada tiga iterasi awal perutean, alat mendeteksi tiga pelanggaran DRC per iterasi. Pada iterasi keempat, seluruh pelanggaran tersebut sudah teratasi.
+\par\vspace{1bp}
+\includegraphics[width=\linewidth,trim=0 33 0 0,clip]{figures/klayout.png}\par
+\vspace{4bp}
+\figcap{Gambar 7. Layout GDSII pengendali moving average di KLayout.}
+\centerhead{Ringkasan signoff fisik}
+\begin{grid}{C{140bp}|Y}
+\textbf{Pemeriksaan} & \textbf{Hasil} \\ \hline
+Magic DRC & 0 kesalahan \\ \hline
+KLayout DRC & 0 kesalahan \\ \hline
+Detailed routing DRC & 0 kesalahan pada iterasi akhir \\ \hline
+LVS (Netgen) & 0 perbedaan perangkat, net, dan pin \\ \hline
+XOR streamout & 0 perbedaan geometri \\ \hline
+Antenna & 0 net dan pin yang melanggar \\ \hline
+IR drop terburuk & 0,0489 mV \\ \hline
+\end{grid}
+\vspace{10bp}
+Simulasi fungsional menghubungkan netlist akhir pengendali dengan datapath RTL. Seluruh 597 keluaran cocok dengan model acuan. Pengujian ini belum memasukkan waktu tunda hasil ekstraksi dari berkas SDF.
+\newpage
+
+% 10
+\heading{5. Perbandingan FPGA vs ASIC dan Kesimpulan}
+\begin{grid}{C{76bp}|Y|Y}
+\textbf{Aspek} & \textbf{FPGA Cyclone V} & \textbf{ASIC SkyWater SKY130A} \\ \hline
+Clock & Frekuensi maksimum menunggu penempatan dan perutean di Quartus Prime. & Pada 50 MHz, slack setup terburuk +9,991 ns dan slack hold terburuk +0,358 ns. \\ \hline
+Area / sumber daya & 5 ALUT dan 5 flip-flop dari sintesis Yosys. & Luas sel tanpa pengisi 390,374 µm² dengan utilisasi 43,64\%. \\ \hline
+Daya & Belum tersedia hasil analisis daya FPGA. & Estimasi 48,028 µW pada kondisi nominal 25 °C dan 1,80 V. \\ \hline
+Fleksibilitas & Konfigurasi papan dapat diperbarui dengan bitstream baru. & Perubahan logika memerlukan pembaruan layout dan verifikasi fisik. \\ \hline
+\end{grid}
+\vspace{15bp}
+\subheading{Kesimpulan}
+\pointitem{a}{FSM menghasilkan satu pulsa out\_valid tiga siklus setelah penerimaan. Pada aliran kontinu, pengendali menerima satu sampel setiap empat siklus.}
+\pointitem{b}{Dari 600 transaksi, 597 menghasilkan keluaran yang benar. Reset membatalkan masing-masing satu transaksi di SUB\_OLD, ADD\_NEW, dan OUTPUT.}
+\pointitem{c}{Sintesis Cyclone V menghasilkan lima flip-flop. Implementasi ASIC memenuhi batas waktu 20 ns serta lulus pemeriksaan DRC, LVS, XOR, dan antenna.}
+\pointitem{d}{Tahap berikutnya adalah menetapkan pin dan clock FPGA, menguji filter pada papan, serta menjalankan simulasi netlist ASIC dengan anotasi waktu SDF untuk memeriksa waktu tunda pada jalur keluaran.}
+\subheading{Daftar perintah reproduksi}
+Jalankan perintah berikut dari direktori utama proyek. Alur ASIC memerlukan LibreLane beserta PDK SKY130A. Skrip verifikasi netlist menggunakan hasil implementasi pengendali.
+\par\vspace{5bp}
+{\centering\setlength{\fboxsep}{5bp}\setlength{\fboxrule}{.4bp}
+\fcolorbox{black}{black!5}{\begin{minipage}{463bp}\ttfamily\fontsize{8.5bp}{9.8bp}\selectfont
+bash tb/run.sh\\
+gtkwave -r report/figures/waverc tb/waveform.vcd report/figures/trace.gtkw\\
+yosys -s report/cyclone-v.ys\\
+librelane librelane/controller/config.json\\
+bash report/check-controller.sh
+\end{minipage}}\par}
+\vspace{17bp}
+\heading{Sumber artefak utama}
+Kode RTL dan pengujian tersedia di src/ dan tb/. Hasil simulasi RTL serta sintesis generik tersimpan di docs/logs/. Direktori report/evidence/ memuat statistik Cyclone V, hasil simulasi netlist pengendali, metrik ASIC, laporan daya nominal, dan hasil pemeriksaan fisik.\\
+\textbf{Direktori hasil ASIC}\quad librelane/controller/runs/\runid/
+\par\vspace{5bp}
+\textbf{Repositori GitHub}\quad
+\href{https://github.com/Reynadi531/tubes-apsisdig}{\underline{https://github.com/Reynadi531/tubes-apsisdig}}
+\end{document}

@@ -1,0 +1,19 @@
+VCD info: dumpfile tb/waveform.vcd opened for output.
+PASS reset_warm_start: 5 outputs, 0 reset cancellations
+PASS constant_zero: 8 outputs, 0 reset cancellations
+PASS constant_max: 8 outputs, 0 reset cancellations
+PASS step: 14 outputs, 0 reset cancellations
+PASS impulse: 8 outputs, 0 reset cancellations
+PASS alternating: 12 outputs, 0 reset cancellations
+PASS arithmetic_boundaries: 11 outputs, 0 reset cancellations
+PASS random_seed_A5D16: 512 outputs, 0 reset cancellations
+PASS back_to_back: 8 outputs, 0 reset cancellations
+PASS idle_gaps: 5 outputs, 0 reset cancellations
+PASS reset_in_SUB_OLD: 2 outputs, 1 reset cancellations
+PASS reset_in_ADD_NEW: 2 outputs, 1 reset cancellations
+PASS reset_in_OUTPUT: 2 outputs, 1 reset cancellations
+States IDLE=657 SUB_OLD=600 ADD_NEW=599 OUTPUT=598
+Transitions IDLE->IDLE=44 IDLE->SUB_OLD=600 SUB_OLD->ADD_NEW=599 ADD_NEW->OUTPUT=598 OUTPUT->IDLE=597
+Reset from SUB_OLD=1 ADD_NEW=1 OUTPUT=1
+PASS: 13 scenarios; 597 outputs checked; 3 reset cancellations; 1740 busy cycles with input valid
+tb/tb_moving_average.sv:196: $finish called at 98181000 (1ps)

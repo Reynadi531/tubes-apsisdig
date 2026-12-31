@@ -1,0 +1,30 @@
+% Tepi penerimaan dan perubahan hasil pada reset_warm_start (tb/waveform.vcd).
+\begin{tikzpicture}[x=.435bp,y=1bp,font=\sffamily\fontsize{9bp}{11bp}\selectfont]
+  \foreach \base/\name in {122/{Sampel diterima},12/{Hasil}} {
+    \node[anchor=south west,font=\sffamily\bfseries\fontsize{9bp}{11bp}\selectfont]
+      at (0,\base+77) {\name};
+    \foreach \value in {0,5,10,15,20} {
+      \draw[black!15] (0,\base+3.5*\value) -- (940,\base+3.5*\value);
+      \node[left] at (0,\base+3.5*\value) {\value};
+    }
+    \draw[black!65] (0,\base+74) |- (940,\base);
+  }
+  \foreach \t in {0,100,...,900}{
+    \node[below] at (\t,12) {\t};
+    \foreach \y in {12,122} \draw[black!20] (\t,\y) -- (\t,\y+74);
+  }
+  \foreach \t/\v in {100/4,260/8,420/12,580/16,740/20}{
+    \draw[signal,thick] (\t,122)--(\t,122+3.5*\v);
+    \fill[signal] (\t,122+3.5*\v) circle[radius=2bp];
+    \node[above,text=signal] at (\t,122+3.5*\v) {\v};
+  }
+  \foreach \t/\v in {220/1,380/3,540/6,700/10,860/14}{
+    \draw[active,thick] (\t,12)--(\t,12+3.5*\v);
+    \fill[active] (\t,12+3.5*\v) circle[radius=2bp];
+    \node[above,text=active] at (\t,12+3.5*\v) {\v};
+  }
+  \draw[densely dashed,black!65] (100,122)--(100,65) (220,122)--(220,29);
+  \draw[{Latex[length=4bp]}-{Latex[length=4bp]}] (100,65)--(220,65)
+    node[midway,above]{120 ns};
+  \node at (470,-12) {Waktu simulasi (ns)};
+\end{tikzpicture}%

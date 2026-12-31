@@ -1,0 +1,20 @@
+{
+    "meta": {
+        "version": 2,
+        "flow": "Classic"
+    },
+    "DESIGN_NAME": "moving_average_controller",
+    "PDK": "sky130A",
+    "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 20.0,
+    "FP_CORE_UTIL": 18,
+    "PDN_VOFFSET": 5.0,
+    "PDN_HOFFSET": 5.0,
+    "PDN_VPITCH": 30.0,
+    "PDN_HPITCH": 30.0,
+    "PDN_SKIPTRIM": true,
+    "VERILOG_FILES": [
+        "dir::../../src/moving_average_controller.v"
+    ]
+}

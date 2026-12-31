@@ -1,0 +1,43 @@
+references/
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# HDL build and simulation artifacts
+build/
+obj_dir/
+*.o
+*.vvp
+sim*.out
+work-obj*.cf
+/tb_moving_average
+/tb/*.nl.v
+*.vcd
+*.fst
+*.ghw
+*.log
+
+# Verification evidence linked from the documentation
+!/tb/waveform.vcd
+!/docs/logs/*.log
+
+# LibreLane runs, except the published full-core results
+/librelane/controller/runs/
+/librelane/runs/*
+!/librelane/runs/RUN_2026-12-27_17-46-28/
+/librelane/runs/*/*
+!/librelane/runs/*/final/
+!/librelane/runs/*/warning.log
+!/librelane/runs/*/69-misc-reportmanufacturability/
+/librelane/runs/*/69-misc-reportmanufacturability/*
+!/librelane/runs/*/69-misc-reportmanufacturability/manufacturability.rpt
+
+# Editor and OS files
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

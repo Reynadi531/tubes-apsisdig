@@ -1,0 +1,28 @@
+\begin{tikzpicture}[x=1bp,y=1bp,font=\sffamily\fontsize{9bp}{11bp}\selectfont,
+  block/.style={draw=edge,rounded corners=2bp,minimum height=36bp,minimum width=88bp,align=center},
+  flow/.style={-{Latex[length=4bp]},draw=edge,line width=.7bp}]
+  \draw[edge,rounded corners=4bp,fill=blue!2] (0,116) rectangle (438,231);
+  \draw[edge,rounded corners=4bp,fill=green!3] (0,0) rectangle (438,89);
+  \node[font=\bfseries] at (219,218) {moving\_average\_controller};
+  \node[font=\bfseries\fontsize{9bp}{11bp}\selectfont] at (219,76) {moving\_average\_datapath};
+  \foreach \x/\name/\code/\enable/\action in {
+    54/IDLE/00/load\_sample/{Simpan\\sampel baru},
+    164/SUB\_OLD/01/subtract\_old/{Kurangi\\sampel tertua},
+    274/ADD\_NEW/10/add\_new/{Tambah sampel\\dan geser riwayat},
+    384/OUTPUT/11/load\_result/{Simpan hasil\\sum[9:2]}} {
+    \node[block,fill=blue!10] (s\x) at (\x,155) {\textbf{\name}\\\code};
+    \node[block,fill=green!10] (d\x) at (\x,38) {\action};
+    \draw[flow] (s\x) -- (d\x);
+    \node[fill=white,inner sep=2bp] at (\x,102) {\enable};
+  }
+  \foreach \a/\b in {54/164,164/274,274/384} {
+    \draw[flow] (s\a) -- (s\b);
+    \draw[flow] (d\a) -- (d\b);
+  }
+  \draw[flow] (s384.north) -- (384,191) -| (74,173);
+  \node[fill=blue!2] at (270,191) {Kembali ke IDLE, out\_valid = 1};
+  \draw[flow] (24,173) -- (24,193) -- (46,193) -- (46,173);
+  \node[anchor=west] at (49,201) {in\_valid = 0};
+  \node[anchor=south] at (110,173) {in\_valid = 1};
+  \node at (219,10) {Reset sinkron (rst\_n = 0) mengosongkan register dan mengembalikan FSM ke IDLE.};
+\end{tikzpicture}%

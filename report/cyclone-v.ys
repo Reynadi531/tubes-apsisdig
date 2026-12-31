@@ -1,0 +1,5 @@
+# Run from the repository root with yosys -s report/cyclone-v.ys
+read_verilog src/moving_average_controller.v
+synth_intel_alm -family cyclonev -top moving_average_controller
+check -assert
+stat

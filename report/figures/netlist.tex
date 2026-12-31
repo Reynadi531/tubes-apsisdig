@@ -1,0 +1,39 @@
+% Hubungan logika dari hasil synth_intel_alm. Buffer port disederhanakan.
+\begin{tikzpicture}[x=1bp,y=1bp,font=\sffamily\fontsize{9bp}{11bp}\selectfont,
+  logic/.style={draw=edge,fill=blue!8,minimum width=70bp,minimum height=23bp,align=center},
+  ff/.style={draw=edge,fill=green!9,minimum width=86bp,minimum height=23bp,align=center},
+  wire/.style={draw=edge,line width=.7bp,-{Latex[length=4bp]}}]
+  \draw[draw=edge!50,fill=black!1] (0,0) rectangle (476,253);
+  \foreach \x/\name in {79/Masukan logika,200/Logika,311/Register,421/Keluaran}
+    \node[font=\sffamily\bfseries\fontsize{9bp}{11bp}\selectfont] at (\x,238) {\name};
+  \draw[edge!50] (6,227)--(470,227);
+  \foreach \y/\ins/\lut/\reg/\out in {
+    209/{IDLE, OUTPUT, in\_valid, rst\_n}/ALUT4/IDLE/in\_ready,
+    175/{IDLE, in\_valid, rst\_n}/ALUT3/SUB\_OLD/subtract\_old,
+    141/{SUB\_OLD, rst\_n}/ALUT2/ADD\_NEW/add\_new,
+    107/{ADD\_NEW, rst\_n}/ALUT2/OUTPUT/load\_result} {
+    \node[anchor=east] at (143,\y) {\ins};
+    \node[logic] (lut) at (200,\y) {\lut};
+    \node[ff] (reg) at (311,\y) {\reg};
+    \node[anchor=west] at (389,\y) {\out};
+    \draw[wire] (143,\y)--(lut);
+    \draw[wire] (lut)--(reg);
+    \draw[wire] (reg)--(389,\y);
+  }
+  \node[anchor=east] at (143,73) {OUTPUT};
+  \node[ff] (valid) at (311,73) {FF out\_valid};
+  \node[anchor=west] at (389,73) {out\_valid};
+  \draw[wire] (143,73)--(valid);
+  \draw[wire] (valid)--(389,73);
+  \node[above] at (205,73) {Data};
+  \node[anchor=east] at (143,48) {rst\_n};
+  \node[logic,minimum height=15bp] (inv) at (200,48) {NOT};
+  \draw[wire] (143,48)--(inv);
+  \draw[wire] (inv) -| (valid.south);
+  \node[anchor=west] at (313,48) {Reset sinkron};
+  \node[anchor=east] at (143,19) {IDLE, in\_valid};
+  \node[logic] (load) at (200,19) {ALUT2};
+  \node[anchor=west] at (389,19) {load\_sample};
+  \draw[wire] (143,19)--(load);
+  \draw[wire] (load)--(389,19);
+\end{tikzpicture}%
